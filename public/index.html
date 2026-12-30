@@ -198,6 +198,12 @@ setTimeout(cargar,10000);
   /* Área táctil de 45px para los enlaces del pie sin cambiar su aspecto */
   .fjt-tap { position:relative; }
   .fjt-tap::before { content:""; position:absolute; left:0; right:0; top:-10px; bottom:-10px; }
+  /* Crédito del pie: enlace reconocible sin cursor (blanco, seminegrita, subrayado fijo y flecha) */
+  .fjt-credito { color:#fff; font-weight:600; white-space:nowrap; padding:4px 0; text-decoration:underline; text-decoration-thickness:1px; text-decoration-color:rgba(255,255,255,0.6); text-underline-offset:4px; transition:color .2s ease, text-decoration-color .2s ease, text-decoration-thickness .2s ease; }
+  .fjt-credito::before { top:-12px; bottom:-12px; right:-8px; }
+  .fjt-credito svg { display:inline-block; width:8px; height:8px; margin-left:4px; transition:transform .2s ease; }
+  .fjt-credito:hover, .fjt-credito:focus-visible { color:#95D5B2; text-decoration-color:#95D5B2; text-decoration-thickness:2px; }
+  @media (prefers-reduced-motion: no-preference) { .fjt-credito:hover svg, .fjt-credito:focus-visible svg { transform:translate(2px, -2px); } }
   /* Junta directiva: iniciales mientras no haya foto */
   .fjt-iniciales { width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Poppins', sans-serif; font-weight:700; font-size:38px; letter-spacing:1px; color:#fff; }
   /* Impacto: 5 elementos. 1 columna en móvil, 3 en anchos intermedios (3+2) y 5 en una sola fila
@@ -548,8 +554,9 @@ setTimeout(cargar,10000);
           <a href="https://www.tiktok.com/@fundajutrans" target="_blank" class="fjt-tap" style="color:#B8CCC0; font-size:14px; padding:4px 0;" style-hover="color:#95D5B2;">TikTok: @fundajutrans</a>
         </div>
       </div>
-      <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:22px; font-size:12.5px; color:#8CA398; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <div style="border-top:1px solid rgba(255,255,255,0.1); padding:22px 60px 0 0; font-size:12.5px; color:#8CA398; display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;">
         <span>© 2026 Fundación Juventud que Transforma. Todos los derechos reservados.</span>
+        <span>Sitio desarrollado por <a href="https://synaptekai.tech" target="_blank" rel="noopener" class="fjt-tap fjt-credito">SynaptekAI<svg aria-hidden="true" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7"></path></svg></a></span>
         <span>NIT 901218232-8</span>
       </div>
     </div>
