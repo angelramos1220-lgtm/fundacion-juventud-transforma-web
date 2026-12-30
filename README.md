@@ -5,14 +5,14 @@ Sitio web institucional de la **Fundación Juventud que Transforma** (Chigorodó
 ## Stack
 
 - HTML estático en `public/index.html` más una carpeta `public/assets/` con fuentes, imágenes y scripts. **No hay build step ni Node.js en producción.**
-- El diseño se exportó desde Claude Design. La página se hidrata en el navegador con el runtime de Claude Design (`assets/js/dc-runtime.*.js`) sobre React 18, que también va en `assets/js/`. No se carga nada de CDNs externos ni de Google Fonts: todo se sirve desde el propio dominio.
+- El diseño se exportó desde Claude Design. Todo el contenido (tarjetas, equipo, cifras) está escrito en el HTML, así que se lee aunque no se ejecute JavaScript. La página se hidrata en el navegador con el runtime de Claude Design (`assets/js/dc-runtime.*.js`) sobre React 18, que también va en `assets/js/`. No se carga nada de CDNs externos ni de Google Fonts: todo se sirve desde el propio dominio.
 - Servido en producción con **Nginx** (imagen `nginx:1.27-alpine`, ver `Dockerfile` y `nginx.conf`).
 
 ## Estructura
 
 ```
 public/
-  index.html            # página completa: plantilla + datos (script text/x-dc) + estilos
+  index.html            # página completa: contenido + estilos + lógica (script text/x-dc)
   robots.txt
   sitemap.xml
   favicon.ico           # emblema del logo oficial (16, 32 y 48 px)
@@ -23,6 +23,7 @@ public/
     img/                # fotos en WebP q75 y logos; el nombre lleva un hash del contenido
 tools/
   unbundle_claude_design.py   # convierte un export "bundle" de Claude Design en public/ + assets/
+  expandir_tarjetas.mjs       # escribe en el HTML las listas {{ }} de un export (solo hace falta Node en tu equipo)
 Dockerfile              # imagen nginx:alpine lista para producción
 nginx.conf              # cache, gzip, cabeceras de seguridad y reglas de rutas
 _fuentes/               # (ignorada por git) fotos originales, portafolio PDF, capturas y el export original de Claude Design
@@ -43,6 +44,18 @@ python -m http.server 8080 --directory public
 ```
 
 Abrir `public/index.html` directamente con `file://` no funciona del todo: el runtime carga React con `<script src>` y los navegadores bloquean parte de esas cargas desde disco.
+
+## Editar una tarjeta
+
+Valores, líneas de acción, proyectos, logros, equipo, beneficios y formas de apoyo se editan directamente en `public/index.html`. No hay listas en JavaScript ni nada que regenerar.
+
+- **Cambiar un texto:** búscalo en `index.html`, dentro de su sección (`<!-- Valores -->`, `<!-- Proyectos -->`…), y cámbialo ahí. En proyectos y equipo revisa también el `alt` de la foto.
+- **Agregar o quitar una tarjeta:** copia o borra el bloque `<div>` completo de una tarjeta de la misma sección y cambia sus datos.
+- **Cambiar el estilo:** los estilos van dentro de cada tarjeta, así que hay que repetir el cambio en todas las de su grupo.
+- **Poner la foto de alguien que hoy muestra sus iniciales:** sustituye su `<span class="fjt-iniciales" …>` por un `<img …>` copiado de otra persona del equipo y cambia `src`, `srcset` (120 px y 240 px) y `alt`.
+- **Cambiar una cifra de impacto:** cambia los dos números del mismo `<span>`: `data-counter="78"` (hasta dónde cuenta la animación) y el texto `78` (lo que se lee sin JavaScript).
+
+No escribas `{{` ni `}}` en los textos: el runtime los interpreta. Los que quedan en el menú y en los formularios son internos y no se tocan.
 
 ## Reglas de nginx
 
@@ -68,6 +81,15 @@ Eso produce `salida/index.html` y `salida/assets/`, equivalentes al export origi
 4. Fuentes solo `latin`/`latin-ext` y pesos usados; fotos en WebP q75 con nombres descriptivos.
 5. `1.º y 2.º` en el nombre del torneo, clase `fjt-tap` en los enlaces del pie.
 6. Google Analytics 4 (`G-DD9XHS401W`): script de carga diferida en el `<head>`, antes de `dc-runtime`.
+7. Crédito «Sitio desarrollado por SynaptekAI» en la última fila del pie (clase `fjt-credito` y 60 px libres a la derecha).
+8. Contadores de impacto: en `initCounters`, el contador se pone en 0 al asomar en pantalla, porque el HTML trae la cifra real, y el avance de la cuenta no baja de 0.
+9. **Al final de todo**, escribir las tarjetas en el HTML. El export vuelve a traerlas como listas de JavaScript con marcadores `{{ }}`:
+
+   ```bash
+   node tools/expandir_tarjetas.mjs salida/index.html
+   ```
+
+   Si encuentra algo que no sabe resolver, avisa y no escribe nada. Para comprobar el resultado, abre la página con JavaScript desactivado: deben leerse todas las secciones.
 
 Lo más práctico suele ser tratar `public/` como fuente de verdad y trasladar al HTML solo lo que cambió en el nuevo export.
 
